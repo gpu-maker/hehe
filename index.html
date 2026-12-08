@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAST WITHDRAWAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game-root"></div>
+
+<!-- ===================== LOADING ===================== -->
+<div id="loading-screen" class="screen visible">
+  <div class="loading-inner">
+    <div class="logo-small">LAST <span>WITHDRAWAL</span></div>
+    <div class="loading-bar"><div id="loading-fill"></div></div>
+    <div id="loading-text">Loading engine…</div>
+  </div>
+</div>
+
+<!-- ===================== ERROR ===================== -->
+<div id="error-screen" class="screen">
+  <div class="panel error-panel">
+    <h2>Unable to start</h2>
+    <p id="error-message">Three.js could not be loaded.</p>
+    <p class="muted">LAST WITHDRAWAL loads Three.js from a CDN. Check your internet connection, then reload the page. A browser with WebGL support is required.</p>
+    <button class="btn primary" onclick="location.reload()">Reload</button>
+  </div>
+</div>
+
+<!-- ===================== MAIN MENU ===================== -->
+<div id="main-menu" class="screen">
+  <div class="menu-backdrop"></div>
+  <div class="menu-layout">
+    <div class="menu-left">
+      <div class="title-block">
+        <div class="title-kicker">A LOW-POLY HEIST</div>
+        <h1 class="game-title">LAST<br><span>WITHDRAWAL</span></h1>
+        <div class="title-tag">One bank. One vault. One way out.</div>
+      </div>
+      <div class="menu-buttons">
+        <button class="btn menu-btn primary" id="btn-start"><span class="btn-index">01</span>START HEIST</button>
+        <button class="btn menu-btn" id="btn-menu-controls"><span class="btn-index">02</span>CONTROLS</button>
+        <button class="btn menu-btn" id="btn-menu-settings"><span class="btn-index">03</span>SETTINGS</button>
+      </div>
+      <div class="menu-footer">Meridian City · 7:42 PM · Clear skies</div>
+    </div>
+    <div class="menu-right">
+      <div class="briefing panel">
+        <div class="briefing-head">BRIEFING</div>
+        <ol>
+          <li>Walk into <b>Meridian Savings &amp; Trust</b>.</li>
+          <li>Lift the manager's <b>vault keycard</b>.</li>
+          <li>Open the vault and <b>bag the cash</b>.</li>
+          <li>Get out. The alarm is silent — the cops won't be.</li>
+          <li>Reach the <b>getaway car</b> in the east alley.</li>
+          <li>Shake the police and hide in the <b>safehouse garage</b>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CONTROLS ===================== -->
+<div id="controls-screen" class="screen overlay">
+  <div class="panel wide-panel">
+    <h2>CONTROLS</h2>
+    <div class="controls-grid">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move / Drive</span></div>
+      <div><kbd>MOUSE</kbd><span>Camera</span></div>
+      <div><kbd>LMB</kbd><span>Shoot</span></div>
+      <div><kbd>RMB</kbd><span>Aim</span></div>
+      <div><kbd>SHIFT</kbd><span>Sprint</span></div>
+      <div><kbd>SPACE</kbd><span>Jump / Handbrake</span></div>
+      <div><kbd>E</kbd><span>Interact</span></div>
+      <div><kbd>R</kbd><span>Reload</span></div>
+      <div><kbd>F</kbd><span>Enter / Exit vehicle</span></div>
+      <div><kbd>H</kbd><span>Horn (in vehicle)</span></div>
+      <div><kbd>ESC</kbd><span>Pause / Release mouse</span></div>
+      <div><kbd>TAB</kbd><span>Toggle controls hint</span></div>
+    </div>
+    <p class="muted small">Tip: police only know where you are if they see you, hear gunfire, or get a radio call. Break line of sight, duck into alleys, and hide behind dumpsters to lose them.</p>
+    <button class="btn primary back-btn" data-back>BACK</button>
+  </div>
+</div>
+
+<!-- ===================== SETTINGS ===================== -->
+<div id="settings-screen" class="screen overlay">
+  <div class="panel wide-panel">
+    <h2>SETTINGS</h2>
+    <div class="settings-list">
+      <label class="setting"><span>Graphics quality</span>
+        <select id="set-quality">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="ultra">Ultra</option>
+        </select>
+      </label>
+      <label class="setting"><span>Bloom &amp; color grading</span><input type="checkbox" id="set-post"></label>
+      <label class="setting"><span>Shadows</span><input type="checkbox" id="set-shadows"></label>
+      <label class="setting"><span>Field of view <em id="val-fov"></em></span><input type="range" id="set-fov" min="55" max="95" step="1"></label>
+      <label class="setting"><span>Mouse sensitivity <em id="val-sens"></em></span><input type="range" id="set-sens" min="0.2" max="3" step="0.05"></label>
+      <label class="setting"><span>Invert Y axis</span><input type="checkbox" id="set-invert"></label>
+      <label class="setting"><span>Master volume <em id="val-vol"></em></span><input type="range" id="set-volume" min="0" max="1" step="0.05"></label>
+      <label class="setting"><span>Camera shake</span><input type="checkbox" id="set-shake"></label>
+      <label class="setting"><span>Show FPS</span><input type="checkbox" id="set-fps"></label>
+    </div>
+    <div class="row-buttons">
+      <button class="btn" id="btn-settings-reset">RESET DEFAULTS</button>
+      <button class="btn primary back-btn" data-back>BACK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PAUSE ===================== -->
+<div id="pause-menu" class="screen overlay">
+  <div class="panel pause-panel">
+    <div class="pause-title">PAUSED</div>
+    <button class="btn menu-btn primary" id="btn-resume">RESUME</button>
+    <button class="btn menu-btn" id="btn-pause-controls">CONTROLS</button>
+    <button class="btn menu-btn" id="btn-pause-settings">SETTINGS</button>
+    <button class="btn menu-btn" id="btn-pause-restart">RESTART HEIST</button>
+    <button class="btn menu-btn danger" id="btn-pause-quit">QUIT TO MENU</button>
+  </div>
+</div>
+
+<!-- ===================== END SCREENS ===================== -->
+<div id="end-screen" class="screen overlay">
+  <div class="end-inner">
+    <div id="end-title" class="end-title">WASTED</div>
+    <div id="end-sub" class="end-sub"></div>
+    <div class="end-stats" id="end-stats"></div>
+    <div class="row-buttons center">
+      <button class="btn primary" id="btn-end-restart">RESTART HEIST</button>
+      <button class="btn" id="btn-end-menu">MAIN MENU</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CLICK TO PLAY ===================== -->
+<div id="click-to-play" class="screen overlay">
+  <div class="panel small-panel">
+    <div class="pause-title">CLICK TO CONTINUE</div>
+    <p class="muted">The game needs to capture your mouse.</p>
+  </div>
+</div>
+
+<!-- ===================== HUD ===================== -->
+<div id="hud" class="hidden">
+  <div id="damage-vignette"></div>
+  <div id="hide-vignette"></div>
+  <div id="flash-overlay"></div>
+
+  <div id="objective-panel">
+    <div class="obj-label">OBJECTIVE</div>
+    <div id="objective-text">—</div>
+    <div id="objective-sub"></div>
+  </div>
+
+  <div id="top-right">
+    <div id="wanted-stars"></div>
+    <div id="wanted-status"></div>
+    <div id="cash-display">$<span id="cash-value">0</span></div>
+  </div>
+
+  <div id="minimap-wrap">
+    <canvas id="minimap" width="220" height="220"></canvas>
+    <div class="minimap-n">N</div>
+  </div>
+
+  <div id="health-panel">
+    <div class="hp-row">
+      <div class="hp-icon">+</div>
+      <div class="hp-bar"><div id="hp-fill"></div><div id="hp-ghost"></div></div>
+      <div id="hp-value">100</div>
+    </div>
+    <div class="hp-row" id="veh-row">
+      <div class="hp-icon veh">⛭</div>
+      <div class="hp-bar veh"><div id="veh-fill"></div></div>
+      <div id="speed-value">0 km/h</div>
+    </div>
+  </div>
+
+  <div id="weapon-panel">
+    <div class="weapon-name">GLOCK 17</div>
+    <div class="weapon-ammo"><span id="ammo-mag">17</span><span class="ammo-sep">/</span><span id="ammo-reserve">85</span></div>
+    <div id="ammo-pips"></div>
+    <div id="reload-hint">PRESS R TO RELOAD</div>
+  </div>
+
+  <div id="crosshair">
+    <div class="ch ch-t"></div><div class="ch ch-b"></div><div class="ch ch-l"></div><div class="ch ch-r"></div>
+    <div class="ch-dot"></div>
+  </div>
+  <div id="hitmarker"><div></div><div></div><div></div><div></div></div>
+
+  <div id="interact-prompt"><kbd id="interact-key">E</kbd><span id="interact-text"></span><div id="interact-progress"><div></div></div></div>
+  <div id="toasts"></div>
+  <div id="big-message"></div>
+
+  <div id="controls-hint">
+    <div><kbd>WASD</kbd> Move</div><div><kbd>SHIFT</kbd> Sprint</div><div><kbd>SPACE</kbd> Jump</div>
+    <div><kbd>RMB</kbd> Aim</div><div><kbd>LMB</kbd> Shoot</div><div><kbd>R</kbd> Reload</div>
+    <div><kbd>E</kbd> Interact</div><div><kbd>F</kbd> Vehicle</div><div><kbd>ESC</kbd> Pause</div>
+    <div class="muted small">TAB to hide</div>
+  </div>
+  <div id="fps-counter"></div>
+</div>
+
+<script src="js/loader-config.js"></script>
+<script>
+/* Boot loader: loads Three.js from CDN (with fallbacks), optional post-processing, then the game. */
+(function () {
+  var fill = document.getElementById('loading-fill');
+  var text = document.getElementById('loading-text');
+  function setProgress(p, msg) { fill.style.width = Math.round(p * 100) + '%'; if (msg) text.textContent = msg; }
+  function fail(msg) {
+    document.getElementById('loading-screen').classList.remove('visible');
+    document.getElementById('error-screen').classList.add('visible');
+    document.getElementById('error-message').textContent = msg;
+  }
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src; s.async = false;
+      s.onload = function () { resolve(src); };
+      s.onerror = function () { s.remove(); reject(new Error('Failed: ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function loadFirst(list) {
+    var i = 0;
+    return new Promise(function (resolve, reject) {
+      (function next() {
+        if (i >= list.length) { reject(new Error('All sources failed')); return; }
+        loadScript(list[i++]).then(resolve, next);
+      })();
+    });
+  }
+  var cfg = window.LW_LOADER;
+  window.LW_ERROR = fail;
+  setProgress(0.05, 'Loading Three.js…');
+  loadFirst(cfg.three).then(function () {
+    if (!window.THREE) throw new Error('THREE missing');
+    setProgress(0.3, 'Loading post-processing…');
+    var chain = Promise.resolve();
+    var postOK = true;
+    cfg.post.forEach(function (group) {
+      chain = chain.then(function () { if (!postOK) return; return loadFirst(group).catch(function () { postOK = false; }); });
+    });
+    return chain.then(function () { window.LW_POST_AVAILABLE = postOK && !!THREE.UnrealBloomPass && !!THREE.EffectComposer; });
+  }).then(function () {
+    setProgress(0.45, 'Loading game…');
+    var n = 0;
+    var chain = Promise.resolve();
+    cfg.game.forEach(function (src) {
+      chain = chain.then(function () { return loadScript(src).then(function () { n++; setProgress(0.45 + 0.25 * n / cfg.game.length); }); });
+    });
+    return chain;
+  }).then(function () {
+    if (!window.LW || !LW.boot) throw new Error('Game scripts failed to initialise.');
+    setProgress(0.75, 'Building Meridian City…');
+    setTimeout(function () {
+      try { LW.boot(setProgress); }
+      catch (e) { console.error(e); fail('Startup error: ' + e.message); }
+    }, 30);
+  }).catch(function (e) {
+    console.error(e);
+    fail(window.THREE ? ('Could not load game files: ' + e.message) : 'Three.js could not be loaded from the CDN (cdnjs / jsDelivr / unpkg).');
+  });
+})();
+</script>
+</body>
+</html>
